@@ -12,7 +12,7 @@ const PAGES = [
   ['Реклама на сайті', 'reklama'],
 ] as const
 
-// Creates the fixed taxonomy (6 regions, 12 epochs) and empty service pages once.
+// Creates the fixed taxonomy (6 regions, 13 epochs) and empty service pages once.
 export async function seedBase(payload: Payload) {
   const ensure = async (collection: 'regions' | 'epochs', items: readonly (readonly [string, string])[]) => {
     const { totalDocs } = await payload.count({ collection })

@@ -7,6 +7,7 @@ import * as migration_20261126_203000_clear_auto_related from './20261126_203000
 import * as migration_20261127_190000_claude_connector from './20261127_190000_claude_connector';
 import * as migration_20261128_091124_banners from './20261128_091124_banners';
 import * as migration_20261128_095740_verification from './20261128_095740_verification';
+import * as migration_20261130_190000_epoch_paleontology from './20261130_190000_epoch_paleontology';
 
 export const migrations = [
   {
@@ -53,5 +54,10 @@ export const migrations = [
     up: migration_20261128_095740_verification.up,
     down: migration_20261128_095740_verification.down,
     name: '20261128_095740_verification'
+  },
+  {
+    up: migration_20261130_190000_epoch_paleontology.up,
+    down: migration_20261130_190000_epoch_paleontology.down,
+    name: '20261130_190000_epoch_paleontology',
   },
 ];

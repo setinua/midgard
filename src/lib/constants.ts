@@ -22,6 +22,7 @@ export const REGIONS = [
 ] as const
 
 export const EPOCHS = [
+  ['Палеонтологія', 'paleontolohiia'],
   ['Палеоліт', 'paleolit'],
   ['Мезоліт', 'mezolit'],
   ['Неоліт', 'neolit'],

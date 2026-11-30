@@ -67,6 +67,8 @@ a:hover { color: var(--blue-600); }
 .rubrics .wrap { display: flex; flex-direction: column; gap: 6px; }
 .rrow { display: flex; gap: 16px; align-items: center; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: 14px; font-weight: 500; }
 .rrow.ep { gap: 12px; font-size: 13px; }
+/* Desktop: all 13 epochs must fit the 1152px container in one line (13px/12px gap = 1260px, hides «Сучасність») */
+@media (min-width: 1200px) { .rrow.ep { gap: 8px; font-size: 12px; } }
 .rrow a { color: var(--navy-800); }
 .rrow a[aria-current='page'] { color: var(--blue-600); font-weight: 700; }
 .rlabel { background: var(--navy-900); color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 4px; flex: none; }
