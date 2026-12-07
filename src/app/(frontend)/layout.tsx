@@ -14,6 +14,8 @@ import Script from 'next/script'
 import React from 'react'
 import { Footer } from '../../components/Footer'
 import { Header } from '../../components/Header'
+import { CookieConsent } from '../../components/CookieConsent'
+import { CONSENT_KEY } from '../../lib/consent'
 import { SITE_NAME, SITE_URL } from '../../lib/constants'
 import { DEFAULT_OG, HOME_TITLE } from '../../lib/seo'
 import { verificationCodes } from '../../lib/verification'
@@ -75,7 +77,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {s.gaId && process.env.SITE_NOINDEX !== '1' && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${s.gaId}`} strategy="afterInteractive" />
-            <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied'});gtag('js',new Date());gtag('config','${s.gaId}');`}</Script>
+            <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;var c=null;try{c=localStorage.getItem('${CONSENT_KEY}')}catch(e){}var v=c==='granted'?'granted':'denied';gtag('consent','default',{analytics_storage:v,ad_storage:v,ad_user_data:v,ad_personalization:v});gtag('js',new Date());gtag('config','${s.gaId}');`}</Script>
+            <CookieConsent />
           </>
         )}
       </body>

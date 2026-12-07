@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CookieSettingsLink } from './CookieConsent'
 
 export function Footer({ description, copyright }: { description?: string | null; copyright?: string | null }) {
   return (
@@ -15,7 +16,7 @@ export function Footer({ description, copyright }: { description?: string | null
           <Link href="/pro-proiekt">Про проєкт</Link><Link href="/komanda">Команда</Link><Link href="/kontakty">Контакти</Link><Link href="/redaktsiina-polityka">Редакційна політика</Link><Link href="/pidtrymaty">Підтримати</Link>
         </nav>
         <nav aria-label="Інше">
-          <Link href="/polityka-konfidentsiinosti">Політика конфіденційності</Link><Link href="/reklama">Реклама на сайті</Link><Link href="/rss">RSS</Link>
+          <Link href="/polityka-konfidentsiinosti">Політика конфіденційності</Link><Link href="/reklama">Реклама на сайті</Link><Link href="/rss">RSS</Link><CookieSettingsLink />
         </nav>
       </div>
       <div className="wrap foot-copy">© {new Date().getFullYear()} «Мідгард». {copyright}</div>
