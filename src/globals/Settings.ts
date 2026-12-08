@@ -36,6 +36,15 @@ export const Settings: GlobalConfig = {
         description: 'Bing Webmaster Tools → спосіб «HTML Meta Tag» (msvalidate.01): вставте тег повністю або лише значення content. Можна також просто імпортувати сайт із Google Search Console — тоді код не потрібен.',
       },
     },
+    {
+      name: 'headCode',
+      type: 'textarea',
+      label: 'Код у <head> на всіх сторінках',
+      admin: {
+        rows: 4,
+        description: 'Для кодів, які сервіс просить вставити «між тегами <head></head>», наприклад код Google AdSense (<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-…" crossorigin="anonymous"></script>). Приймаються лише теги <script>, <meta> і <link>, інше ігнорується. Код виконується на кожній сторінці сайту — вставляйте лише коди від сервісів, яким довіряєте. Банери в місцях на сторінках налаштовуються окремо: «Налаштування → Банери».',
+      },
+    },
     { name: 'editorialEmail', type: 'email', label: 'Пошта редакції' },
     { name: 'copyright', type: 'text', label: 'Рядок ©', defaultValue: 'Використання матеріалів — з посиланням на джерело.' },
   ],

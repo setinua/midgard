@@ -1,6 +1,7 @@
 import Script from 'next/script'
 import { AD_SLOTS, type AdSlotId } from '../globals/Ads'
-import { getAds, img } from '../lib/data'
+import { getAds, getSettings, img } from '../lib/data'
+import { headLoadsAdsense } from '../lib/headCode'
 import type { Ad as AdsGlobal } from '../payload-types'
 import { AdCode, AdsenseUnit } from './AdClient'
 import { AdLabel } from './Blocks'
@@ -20,12 +21,12 @@ export const pickCampaign = (ads: AdsGlobal | null | undefined, slot: AdSlotId, 
   return img(c.image)?.url ? c : null
 }
 
-function Creative({ c, slot, client }: { c: Campaign; slot: AdSlotId; client: string }) {
+function Creative({ c, slot, client, adsenseInHead }: { c: Campaign; slot: AdSlotId; client: string; adsenseInHead: boolean }) {
   const kind = c.kind || 'adsense'
   if (kind === 'adsense') {
     return (
       <>
-        <Script id="adsbygoogle-js" src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`} strategy="afterInteractive" crossOrigin="anonymous" />
+        {!adsenseInHead && <Script id="adsbygoogle-js" src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`} strategy="afterInteractive" crossOrigin="anonymous" />}
         <AdsenseUnit client={client} slot={c.adSlot!.trim()} />
       </>
     )
@@ -52,14 +53,14 @@ function Creative({ c, slot, client }: { c: Campaign; slot: AdSlotId; client: st
  * fixed size and the «Реклама» mark (ТЗ 1.1, розділ 10). Not for search, static pages or partner materials.
  */
 export async function AdSlot({ slot, className }: { slot: AdSlotId; className?: string }) {
-  const ads = await getAds()
+  const [ads, s] = await Promise.all([getAds(), getSettings()])
   const c = pickCampaign(ads, slot)
   if (!c) return null
   return (
     <aside className={`adslot adslot--${slot}${className ? ` ${className}` : ''}`} aria-label="Реклама" data-slot={AD_SLOTS[slot].label}>
       <AdLabel />
       <div className="adslot__box">
-        <Creative c={c} slot={slot} client={ads!.adsenseClient!.trim()} />
+        <Creative c={c} slot={slot} client={ads!.adsenseClient!.trim()} adsenseInHead={headLoadsAdsense(s.headCode)} />
       </div>
     </aside>
   )

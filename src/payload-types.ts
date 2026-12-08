@@ -1190,6 +1190,10 @@ export interface Setting {
    * Bing Webmaster Tools → спосіб «HTML Meta Tag» (msvalidate.01): вставте тег повністю або лише значення content. Можна також просто імпортувати сайт із Google Search Console — тоді код не потрібен.
    */
   bingVerification?: string | null;
+  /**
+   * Для кодів, які сервіс просить вставити «між тегами <head></head>», наприклад код Google AdSense (<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-…" crossorigin="anonymous"></script>). Приймаються лише теги <script>, <meta> і <link>, інше ігнорується. Код виконується на кожній сторінці сайту — вставляйте лише коди від сервісів, яким довіряєте. Банери в місцях на сторінках налаштовуються окремо: «Налаштування → Банери».
+   */
+  headCode?: string | null;
   editorialEmail?: string | null;
   copyright?: string | null;
   updatedAt?: string | null;
@@ -1356,6 +1360,7 @@ export interface SettingsSelect<T extends boolean = true> {
   gaId?: T;
   googleVerification?: T;
   bingVerification?: T;
+  headCode?: T;
   editorialEmail?: T;
   copyright?: T;
   updatedAt?: T;

@@ -19,6 +19,7 @@ import { CONSENT_KEY } from '../../lib/consent'
 import { SITE_NAME, SITE_URL } from '../../lib/constants'
 import { DEFAULT_OG, HOME_TITLE } from '../../lib/seo'
 import { verificationCodes } from '../../lib/verification'
+import { HeadCode } from '../../lib/headCode'
 import { getAds, getSettings, getTaxonomy } from '../../lib/data'
 
 export const dynamic = 'force-dynamic'
@@ -66,6 +67,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
   return (
     <html lang="uk">
+      <head>
+        {/* «Налаштування → Код у <head> на всіх сторінках» (AdSense тощо) */}
+        <HeadCode code={s.headCode} />
+      </head>
       <body>
         {dm.isEnabled && (
           <div className="draft-bar" role="status">Режим перегляду: видно чернетки й незбережені для читачів зміни · <a href="/pereglyad?exit=1">Вийти</a></div>
