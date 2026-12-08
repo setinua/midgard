@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { AdSlot } from '../../../../components/Ad'
 import { AdLabel, NewsList, SectionHead, ThumbList } from '../../../../components/Blocks'
 import { EditButton } from '../../../../components/EditButton'
+import { ViewTracker } from '../../../../components/ViewTracker'
 import { Icon } from '../../../../components/Icons'
 import { Img } from '../../../../components/Img'
 import { Prose } from '../../../../components/Prose'
@@ -178,6 +179,7 @@ export default async function ArticlePage({ params }: Props) {
         </section>
       )}
       <EditButton id={a.id} />
+      <ViewTracker id={a.id} />
     </article>
   )
 

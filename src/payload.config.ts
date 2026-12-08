@@ -34,7 +34,13 @@ export default buildConfig({
     meta: { titleSuffix: ' — Мідгард' },
     importMap: { baseDir: path.resolve(dirname) },
     // Banner "site updated — reload" in admin tabs opened before a redeploy.
-    components: { providers: ['/components/admin/UpdateNotice#UpdateNotice'] },
+    components: {
+      providers: ['/components/admin/UpdateNotice#UpdateNotice'],
+      // «Статистика переглядів»: views of articles and authors for a period (lib/views.ts).
+      afterNavLinks: ['/components/admin/StatsNavLink#StatsNavLink'],
+      beforeDashboard: ['/components/admin/StatsNavLink#StatsDashboardLink'],
+      views: { stats: { Component: '/components/admin/StatsView#StatsView', path: '/statystyka' } },
+    },
   },
   i18n: { supportedLanguages: { uk }, fallbackLanguage: 'uk' },
   // Users are left out: they never appear on the public site.
