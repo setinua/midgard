@@ -15,6 +15,7 @@ import React from 'react'
 import { Footer } from '../../components/Footer'
 import { Header } from '../../components/Header'
 import { CookieConsent } from '../../components/CookieConsent'
+import { SiteTracker } from '../../components/SiteTracker'
 import { CONSENT_KEY } from '../../lib/consent'
 import { SITE_NAME, SITE_URL } from '../../lib/constants'
 import { DEFAULT_OG, HOME_TITLE } from '../../lib/seo'
@@ -78,6 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header regions={regions} epochs={epochs} social={(s.social || []) as { network: string; url: string }[]} />
         <main id="main">{children}</main>
         <Footer description={s.description} copyright={s.copyright} />
+        {!dm.isEnabled && <SiteTracker />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([org, site]) }} />
         {s.gaId && process.env.SITE_NOINDEX !== '1' && (
           <>

@@ -12,6 +12,8 @@ export type ChartData = {
   totals: number[] // views per day, same order
   authors: { key: string; name: string; views: number }[] // sorted desc
   trend: { key: string; name: string; values: number[] }[] // top authors, values per day
+  channels: { key: string; name: string; views: number }[] // traffic source groups, sorted desc
+  sources: { key: string; name: string; views: number }[] // traffic sources, sorted desc
 }
 
 const num = (n: number) => n.toLocaleString('uk-UA')
@@ -115,12 +117,12 @@ function DailyChart({ days, totals }: { days: string[]; totals: number[] }) {
   )
 }
 
-function AuthorBars({ authors }: { authors: ChartData['authors'] }) {
-  const rows = authors.slice(0, 10)
+function AuthorBars({ authors, label = 'Перегляди за авторами', limit = 10 }: { authors: ChartData['authors']; label?: string; limit?: number }) {
+  const rows = authors.slice(0, limit)
   const max = Math.max(...rows.map((a) => a.views), 1)
   const total = authors.reduce((s, a) => s + a.views, 0)
   return (
-    <div className="mviz-bars" role="img" aria-label="Перегляди за авторами">
+    <div className="mviz-bars" role="img" aria-label={label}>
       {rows.map((a) => (
         <div key={a.key} className="mviz-barrow" title={`${a.name}: ${num(a.views)} переглядів`}>
           <span className="mviz-barname">{a.name}</span>
@@ -132,7 +134,7 @@ function AuthorBars({ authors }: { authors: ChartData['authors'] }) {
           </span>
         </div>
       ))}
-      {authors.length > 10 && <div className="mviz-muted" style={{ fontSize: 13 }}>Показано 10 з {authors.length}; усі — у таблиці нижче.</div>}
+      {authors.length > limit && <div className="mviz-muted" style={{ fontSize: 13 }}>Показано {limit} з {authors.length}; усі — у таблиці нижче.</div>}
     </div>
   )
 }
@@ -258,6 +260,7 @@ line.mviz-grid{stroke:var(--viz-grid);stroke-width:1}
 .mviz-barfill{display:block;height:100%;background:var(--series-1);border-radius:0 4px 4px 0}
 .mviz-barval{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:72px}
 .mviz-muted{color:var(--viz-muted)}
+.mviz-subhead{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--viz-muted)}
 .mviz-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
 .mviz-key{display:inline-flex;align-items:center;gap:6px;padding:2px 0;border:0;background:none;color:var(--viz-text);font:inherit;font-size:13px;cursor:default}
 .mviz-swatch{width:14px;height:3px;border-radius:2px}
@@ -282,6 +285,22 @@ export function StatsCharts({ data }: { data: ChartData }) {
           <AuthorBars authors={data.authors} />
         </section>
       </div>
+      {data.sources.length > 0 && (
+        <section className="mviz-card" style={{ marginTop: 20 }}>
+          <h3>Джерела трафіку</h3>
+          <p>Звідки читачі прийшли на матеріали (перегляди за період). «Прямі заходи» — закладки, введена адреса й застосунки, що не передають джерело (часто Viber, WhatsApp, пошта). Рахується з 8 грудня 2026 року.</p>
+          <div className="mviz-layout" style={{ margin: 0 }}>
+            <div>
+              <div className="mviz-subhead">Канали</div>
+              <AuthorBars authors={data.channels} label="Перегляди за каналами" />
+            </div>
+            <div>
+              <div className="mviz-subhead">Сайти й сервіси</div>
+              <AuthorBars authors={data.sources} label="Перегляди за джерелами" limit={12} />
+            </div>
+          </div>
+        </section>
+      )}
       {multiDay && data.trend.length > 0 && (
         <section className="mviz-card" style={{ marginTop: 20 }}>
           <h3>Динаміка за авторами</h3>

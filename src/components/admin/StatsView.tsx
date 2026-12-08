@@ -4,7 +4,9 @@ import { Gutter } from '@payloadcms/ui'
 import { redirect } from 'next/navigation'
 import React from 'react'
 import { typeByValue } from '../../lib/constants'
-import { addDays, isoDay, kyivToday, viewStats } from '../../lib/views'
+import { CHANNELS, channelOf, sourceLabel } from '../../lib/sources'
+import { addDays, isoDay, kyivToday, sourceStats, viewStats } from '../../lib/views'
+import { LiveNow } from './LiveNow'
 import { StatsCharts, type ChartData } from './StatsCharts'
 
 /**
@@ -87,7 +89,12 @@ export async function StatsView({ initPageResult, searchParams, params }: AdminV
   if (from > to) [from, to] = [to, from]
 
   const onlyOwn = user.role === 'author'
-  const s = await viewStats(req.payload, from, to, onlyOwn ? user.id : undefined)
+  const [s, src] = await Promise.all([
+    viewStats(req.payload, from, to, onlyOwn ? user.id : undefined),
+    sourceStats(req.payload, from, to, onlyOwn ? user.id : undefined),
+  ])
+  const channelTotals = new Map<string, number>()
+  for (const x of src) channelTotals.set(channelOf(x.source), (channelTotals.get(channelOf(x.source)) || 0) + x.views)
   const maxArticle = s.articles[0]?.views || 0
   // Average over the days of the period the counter was running (not only days that had views).
   const countedFrom = from > COUNTER_START ? from : COUNTER_START
@@ -107,6 +114,8 @@ export async function StatsView({ initPageResult, searchParams, params }: AdminV
       const m = new Map(s.authorDays.filter((x) => (x.author ?? null) === (a.id ?? null)).map((x) => [x.day, x.views]))
       return { key: String(a.id ?? 0), name: a.id ? a.name : 'Без автора', values: dayList.map((d) => m.get(d) || 0) }
     }),
+    channels: CHANNELS.filter((c) => channelTotals.get(c)).map((c) => ({ key: c, name: c, views: channelTotals.get(c)! })).sort((a, b) => b.views - a.views),
+    sources: src.map((x) => ({ key: x.source, name: sourceLabel(x.source), views: x.views })),
   }
 
   return (
@@ -128,6 +137,7 @@ export async function StatsView({ initPageResult, searchParams, params }: AdminV
           {onlyOwn ? ' · лише ваші матеріали' : ''}
         </p>
 
+        {!onlyOwn && <LiveNow />}
         <nav className="presets" aria-label="Період">
           {PRESETS.map((p) => (
             <a key={p.key} href={`/admin/statystyka?p=${p.key}`} aria-current={presetKey === p.key ? 'true' : undefined}>
@@ -223,6 +233,26 @@ export async function StatsView({ initPageResult, searchParams, params }: AdminV
             </table></div>
             {s.articles.length === 500 && <p className="note">Показано 500 найпопулярніших матеріалів.</p>}
 
+            {src.length > 0 && (
+              <details>
+                <summary>Усі джерела трафіку ({src.length})</summary>
+                <div className="tw"><table style={{ maxWidth: 720, marginTop: 8 }}>
+                  <thead>
+                    <tr><th>Джерело</th><th>Канал</th><th className="n">Матеріалів</th><th className="n">Переглядів</th></tr>
+                  </thead>
+                  <tbody>
+                    {src.map((x) => (
+                      <tr key={x.source}>
+                        <td>{sourceLabel(x.source)}</td>
+                        <td className="muted">{channelOf(x.source)}</td>
+                        <td className="n">{num(x.articles)}</td>
+                        <td className="n">{num(x.views)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table></div>
+              </details>
+            )}
             <details>
               <summary>По днях</summary>
               <table style={{ maxWidth: 360, marginTop: 8 }}>

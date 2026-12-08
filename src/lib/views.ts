@@ -14,13 +14,19 @@ type Rows<T> = { rows: T[] }
 const run = async <T>(payload: Payload, q: SQL) =>
   ((await (payload.db as unknown as { drizzle: { execute: (q: SQL) => Promise<Rows<T>> } }).drizzle.execute(q)).rows)
 
-/** +1 view of a published article today. Returns false when there is no such published article. */
-export async function recordView(payload: Payload, articleId: number): Promise<boolean> {
+/** +1 view of a published article today, and +1 for its traffic source. False when there is no such published article. */
+export async function recordView(payload: Payload, articleId: number, source = 'direct'): Promise<boolean> {
   const rows = await run<{ article_id: number }>(
     payload,
-    sql`INSERT INTO "article_views_daily" ("article_id", "day", "views")
-        SELECT "id", (now() AT TIME ZONE ${TZ})::date, 1 FROM "articles" WHERE "id" = ${articleId} AND "_status" = 'published'
-        ON CONFLICT ("article_id", "day") DO UPDATE SET "views" = "article_views_daily"."views" + 1
+    sql`WITH v AS (
+          INSERT INTO "article_views_daily" ("article_id", "day", "views")
+          SELECT "id", (now() AT TIME ZONE ${TZ})::date, 1 FROM "articles" WHERE "id" = ${articleId} AND "_status" = 'published'
+          ON CONFLICT ("article_id", "day") DO UPDATE SET "views" = "article_views_daily"."views" + 1
+          RETURNING "article_id", "day"
+        )
+        INSERT INTO "article_sources_daily" ("article_id", "day", "source", "views")
+        SELECT "article_id", "day", ${source.slice(0, 80)}, 1 FROM v
+        ON CONFLICT ("article_id", "day", "source") DO UPDATE SET "views" = "article_sources_daily"."views" + 1
         RETURNING "article_id"`,
   )
   return rows.length > 0
@@ -178,4 +184,27 @@ export async function authorArticles(payload: Payload, authorId: number): Promis
     publishedAt: r.published_at ? new Date(r.published_at).toISOString() : null,
     ...toCounts(r),
   }))
+}
+
+/** Views by traffic source for [from, to] (only views counted after sources started being recorded, v53). */
+export async function sourceStats(payload: Payload, from: string, to: string, createdBy?: number | string) {
+  const own = createdBy === undefined ? sql`` : sql` AND a."created_by_id" = ${Number(createdBy)}`
+  const rows = await run<{ source: string; views: string; articles: string }>(
+    payload,
+    sql`SELECT s."source", SUM(s."views") AS "views", COUNT(DISTINCT s."article_id") AS "articles"
+        FROM "article_sources_daily" s JOIN "articles" a ON a."id" = s."article_id"
+        WHERE s."day" BETWEEN ${from}::date AND ${to}::date${own}
+        GROUP BY s."source" ORDER BY "views" DESC`,
+  )
+  return rows.map((r) => ({ source: r.source, views: Number(r.views), articles: Number(r.articles) }))
+}
+
+/** Titles of published articles for paths like /novyny/<slug> (for «що читають зараз»). */
+export async function titlesForSlugs(payload: Payload, slugs: string[]) {
+  if (!slugs.length) return new Map<string, { id: number; title: string; type: string }>()
+  const rows = await run<{ id: number; slug: string; title: string; type: string }>(
+    payload,
+    sql`SELECT "id", "slug", "title", "type" FROM "articles" WHERE "slug" IN (${sql.join(slugs.map((x) => sql`${x}`), sql`, `)})`,
+  )
+  return new Map(rows.map((r) => [r.slug, { id: r.id, title: r.title, type: r.type }]))
 }
