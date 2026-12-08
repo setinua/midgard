@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import React from 'react'
 import { typeByValue } from '../../lib/constants'
 import { addDays, isoDay, kyivToday, viewStats } from '../../lib/views'
+import { StatsCharts, type ChartData } from './StatsCharts'
 
 /**
  * Admin → «Статистика переглядів» (/admin/statystyka): views of articles and authors for a period.
@@ -12,7 +13,7 @@ import { addDays, isoDay, kyivToday, viewStats } from '../../lib/views'
  */
 
 /** The counter went live with v51 (8 Dec 2026): no data before this day. */
-const COUNTER_START = '2026-12-08'
+const COUNTER_START = process.env.STATS_START || '2026-12-08'
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000) + 1
 
@@ -93,6 +94,21 @@ export async function StatsView({ initPageResult, searchParams, params }: AdminV
   const countedTo = to < today ? to : today
   const periodDays = countedFrom <= countedTo ? daysBetween(countedFrom, countedTo) : 1
 
+  // Chart data: every day of the counted period (zeros included), authors, top-5 authors' daily trend.
+  const dayList: string[] = []
+  for (let d = countedFrom; d <= countedTo && dayList.length < 3700; d = addDays(d, 1)) dayList.push(d)
+  const perDay = new Map(s.days.map((d) => [d.day, d.views]))
+  const top = s.authors.slice(0, 5)
+  const chart: ChartData = {
+    days: dayList,
+    totals: dayList.map((d) => perDay.get(d) || 0),
+    authors: s.authors.map((a) => ({ key: String(a.id ?? 0), name: a.id ? a.name : 'Без автора', views: a.views })),
+    trend: top.map((a) => {
+      const m = new Map(s.authorDays.filter((x) => (x.author ?? null) === (a.id ?? null)).map((x) => [x.day, x.views]))
+      return { key: String(a.id ?? 0), name: a.id ? a.name : 'Без автора', values: dayList.map((d) => m.get(d) || 0) }
+    }),
+  }
+
   return (
     <DefaultTemplate
       i18n={req.i18n}
@@ -150,6 +166,7 @@ export async function StatsView({ initPageResult, searchParams, params }: AdminV
           <p>За цей період переглядів немає. Лічильник працює з 8 грудня 2026 року: давніші перегляди не враховані.</p>
         ) : (
           <>
+            <StatsCharts data={chart} />
             <h2>Автори</h2>
             <div className="tw"><table>
               <thead>

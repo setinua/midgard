@@ -5,7 +5,7 @@ import { orderField, seoFields, slugField } from './fields'
 export const Authors: CollectionConfig = {
   slug: 'authors',
   labels: { singular: 'Автор', plural: 'Автори' },
-  admin: { useAsTitle: 'name', group: 'Контент', defaultColumns: ['name', 'expertise', 'inTeam'] },
+  admin: { useAsTitle: 'name', group: 'Контент', defaultColumns: ['name', 'expertise', 'views', 'inTeam'] },
   defaultSort: 'order',
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   fields: [
@@ -26,5 +26,14 @@ export const Authors: CollectionConfig = {
     },
     { name: 'inTeam', type: 'checkbox', label: 'Показувати на сторінці «Команда»', defaultValue: true, admin: { position: 'sidebar' } },
     seoFields,
+    // All materials of the author with views (lib/views.ts); also a «Перегляди» column in the list.
+    {
+      name: 'views',
+      type: 'ui',
+      label: 'Перегляди',
+      admin: {
+        components: { Cell: '/components/admin/ViewsAdmin#AuthorViewsCell', Field: '/components/admin/ViewsAdmin#AuthorArticlesField' },
+      },
+    },
   ],
 }

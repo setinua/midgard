@@ -13,7 +13,7 @@ export const Articles: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Контент',
-    defaultColumns: ['title', 'type', 'primaryRegion', 'publishedAt', '_status'],
+    defaultColumns: ['title', 'authors', 'type', 'primaryRegion', 'publishedAt', 'views', '_status'],
     listSearchableFields: ['title', 'lead'],
     // «Переглянути»: opens the article on the site (latest saved version, drafts included, for logged-in users).
     preview: (doc) => {
@@ -114,7 +114,17 @@ export const Articles: CollectionConfig = {
       label: 'Суттєво оновлено',
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy HH:mm' } },
     },
-    { name: 'authors', type: 'relationship', relationTo: 'authors', hasMany: true, label: 'Автори', admin: { position: 'sidebar' } },
+    { name: 'authors', type: 'relationship', relationTo: 'authors', hasMany: true, label: 'Автори', admin: { position: 'sidebar', components: { Cell: '/components/admin/ViewsAdmin#ArticleAuthorsCell' } } },
+    // Views from lib/views.ts: column in the list, block in the sidebar. Not stored on the article.
+    {
+      name: 'views',
+      type: 'ui',
+      label: 'Перегляди',
+      admin: {
+        position: 'sidebar',
+        components: { Cell: '/components/admin/ViewsAdmin#ArticleViewsCell', Field: '/components/admin/ViewsAdmin#ArticleViewsField' },
+      },
+    },
     { name: 'byline', type: 'text', label: 'Підпис без автора', defaultValue: 'Редакція', admin: { position: 'sidebar', description: 'Показується, якщо автора не вказано.' } },
     seoFields,
     { name: 'createdBy', type: 'relationship', relationTo: 'users', admin: { readOnly: true, position: 'sidebar' }, access: { update: () => false } },

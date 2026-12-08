@@ -18,7 +18,12 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ArticleAuthorsCell as ArticleAuthorsCell_9ef8c4ddfeb0e068624455566d75e36a } from '../../../components/admin/ViewsAdmin'
+import { ArticleViewsCell as ArticleViewsCell_9ef8c4ddfeb0e068624455566d75e36a } from '../../../components/admin/ViewsAdmin'
+import { ArticleViewsField as ArticleViewsField_9ef8c4ddfeb0e068624455566d75e36a } from '../../../components/admin/ViewsAdmin'
 import { CharCount as CharCount_d49c3a81744959ad98a8995493f6b975 } from '../../../components/admin/CharCount'
+import { AuthorViewsCell as AuthorViewsCell_9ef8c4ddfeb0e068624455566d75e36a } from '../../../components/admin/ViewsAdmin'
+import { AuthorArticlesField as AuthorArticlesField_9ef8c4ddfeb0e068624455566d75e36a } from '../../../components/admin/ViewsAdmin'
 import { StatsNavLink as StatsNavLink_3c443f0c28ffcebbd081f1f092e5f5c9 } from '../../../components/admin/StatsNavLink'
 import { StatsDashboardLink as StatsDashboardLink_3c443f0c28ffcebbd081f1f092e5f5c9 } from '../../../components/admin/StatsNavLink'
 import { UpdateNotice as UpdateNotice_c90d873819f650ee14b784b8ce1213e8 } from '../../../components/admin/UpdateNotice'
@@ -48,7 +53,12 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/ViewsAdmin#ArticleAuthorsCell": ArticleAuthorsCell_9ef8c4ddfeb0e068624455566d75e36a,
+  "/components/admin/ViewsAdmin#ArticleViewsCell": ArticleViewsCell_9ef8c4ddfeb0e068624455566d75e36a,
+  "/components/admin/ViewsAdmin#ArticleViewsField": ArticleViewsField_9ef8c4ddfeb0e068624455566d75e36a,
   "/components/admin/CharCount#CharCount": CharCount_d49c3a81744959ad98a8995493f6b975,
+  "/components/admin/ViewsAdmin#AuthorViewsCell": AuthorViewsCell_9ef8c4ddfeb0e068624455566d75e36a,
+  "/components/admin/ViewsAdmin#AuthorArticlesField": AuthorArticlesField_9ef8c4ddfeb0e068624455566d75e36a,
   "/components/admin/StatsNavLink#StatsNavLink": StatsNavLink_3c443f0c28ffcebbd081f1f092e5f5c9,
   "/components/admin/StatsNavLink#StatsDashboardLink": StatsDashboardLink_3c443f0c28ffcebbd081f1f092e5f5c9,
   "/components/admin/UpdateNotice#UpdateNotice": UpdateNotice_c90d873819f650ee14b784b8ce1213e8,
