@@ -1,9 +1,11 @@
 /**
  * Browser side of the counter: where this visit came from and a random id for this tab, both in memory only
- * (no cookies, no storage). Inside the site Next.js changes pages without reloading, so only the landing page
- * keeps the external referrer; later pages count as «переходи всередині сайту».
+ * (no cookies, no storage). The source is taken once, on the page the reader entered the site with, and every
+ * later page of the same visit is counted under it (as Google Analytics does): a reader from Google who opens
+ * three articles gives Google 3 views. Inside the site Next.js changes pages without reloading, so this memory
+ * lasts the whole visit; only a full reload from an internal link starts over and counts as «всередині сайту».
  */
-let landing: string | null = null
+let ready = false
 let ref = ''
 let utm = ''
 let sid = ''
@@ -17,13 +19,12 @@ const host = (u: string) => {
 }
 
 export function visitSource(): { ref: string; utm: string } {
-  const here = location.pathname + location.search
-  if (landing === null) {
-    landing = here
+  if (!ready) {
+    ready = true
     ref = host(document.referrer)
     utm = new URLSearchParams(location.search).get('utm_source') || ''
   }
-  return here === landing ? { ref, utm } : { ref: location.hostname, utm: '' }
+  return { ref, utm }
 }
 
 export function tabId() {
