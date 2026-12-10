@@ -27,7 +27,13 @@ export const Users: CollectionConfig = {
       },
     ],
   },
-  auth: { maxLoginAttempts: 5, lockTime: 15 * 60 * 1000 },
+  auth: {
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000,
+    // «Запам'ятати мене»: вхід тримається 30 днів (типово в Payload — 2 год) і продовжується, поки адмінкою користуються.
+    // Сесії зберігаються в базі (useSessions), тож «Вийти» закриває вхід одразу.
+    tokenExpiration: 30 * 24 * 60 * 60,
+  },
   access: {
     read: isLoggedIn,
     create: isAdmin,
